@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-ssl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-ssl
+  template:
+    metadata:
+      labels:
+        app: nginx-ssl
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 443
+
+        volumeMounts:
+        - name: ssl-cert
+          mountPath: /etc/nginx/ssl
+          readOnly: true
+
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+
+      volumes:
+      - name: ssl-cert
+        secret:
+          secretName: nginx-ssl-secret
+
+      - name: nginx-config
+        configMap:
+          name: nginx-config
